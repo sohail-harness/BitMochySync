@@ -6,9 +6,9 @@
 
 ## Goal
 
-BitMochySync aims to transfer listening history between BitChord and Mochy so that both apps can calculate matching native statistics, including play history and counts.
+BitMochySync first aims to transfer listening statistics between BitChord and Mochy. Matching native Stats screens is a secondary goal: we will pursue it where the apps' data formats and supported integration points allow it.
 
-A shared dashboard or Last.fm-only sync is **not** the goal.
+A shared statistics view is an acceptable first milestone; Last.fm-only sync is not the goal.
 
 ## Important technical requirement
 
