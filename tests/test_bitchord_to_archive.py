@@ -46,7 +46,6 @@ class BitChordConverterTests(unittest.TestCase):
         data["listening"][0]["tracks"][0]["days"] = {}
         result = convert_backup(data)
         self.assertEqual(result["months"][0]["trackDayCoverage"], "not-included")
-        self.assertEqual(result["monthsWithoutPerTrackDayBreakdown"], []) if False else None
         self.assertEqual(result["summary"]["monthsWithoutPerTrackDayBreakdown"], ["2026-12"])
 
     def test_rejects_non_bitchord_file(self):
