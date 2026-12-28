@@ -58,6 +58,9 @@ def convert_backup(data: dict[str, Any]) -> dict[str, Any]:
             track_id = track.get("id")
             if not isinstance(track_id, str) or not track_id:
                 raise ValueError(f"{month}.tracks[{track_index}].id is missing")
+            raw_days = track.get("days")
+            if raw_days is not None and not isinstance(raw_days, dict):
+                raise ValueError(f"{month}.{track_id}.days must be an object when present")
             clean_tracks.append({
                 "id": track_id,
                 "title": track.get("title") or "",
@@ -69,9 +72,25 @@ def convert_backup(data: dict[str, Any]) -> dict[str, Any]:
                 "ms": _require_int(track.get("ms", 0), f"{month}.{track_id}.ms"),
                 "plays": _require_int(track.get("plays", 0), f"{month}.{track_id}.plays"),
                 "last": _require_int(track.get("last", 0), f"{month}.{track_id}.last"),
-                "days": track.get("days") if isinstance(track.get("days"), dict) else {},
+                "days": raw_days or {},
                 "podcast": bool(track.get("podcast", False)),
             })
+
+        monthly_plays = sum(track["plays"] for track in clean_tracks)
+        daily_track_plays = sum(
+            _require_int(day.get("plays", 0), f"{month}.{track['id']}.days.plays")
+            for track in clean_tracks
+            for day in track["days"].values()
+            if isinstance(day, dict)
+        )
+        if daily_track_plays == monthly_plays:
+            day_coverage = "complete"
+        elif daily_track_plays == 0 and monthly_plays > 0:
+            day_coverage = "not-included"
+        elif daily_track_plays < monthly_plays:
+            day_coverage = "partial"
+        else:
+            day_coverage = "inconsistent"
 
         # Keep the app's precomputed artist/album/hour/day summaries as-is.
         # They are valuable data and cannot always be recreated from track rows.
@@ -85,10 +104,9 @@ def convert_backup(data: dict[str, Any]) -> dict[str, Any]:
             "trackDays": bucket.get("trackDays"),
             "artistDays": bucket.get("artistDays"),
             "albumDays": bucket.get("albumDays"),
-            "trackDayCoverage": (
-                "available" if any(t["days"] for t in clean_tracks) or bucket.get("trackDays")
-                else "not-included"
-            ),
+            "trackDayCoverage": day_coverage,
+            "reportedMonthlyPlays": monthly_plays,
+            "reportedDailyTrackPlays": daily_track_plays,
         })
 
     months.sort(key=lambda item: item["month"])
@@ -110,11 +128,17 @@ def convert_backup(data: dict[str, Any]) -> dict[str, Any]:
             "monthsWithoutPerTrackDayBreakdown": [
                 m["month"] for m in months if m["trackDayCoverage"] == "not-included"
             ],
+            "monthsWithPartialPerTrackDayBreakdown": [
+                m["month"] for m in months if m["trackDayCoverage"] == "partial"
+            ],
+            "monthsWithInconsistentPerTrackDayBreakdown": [
+                m["month"] for m in months if m["trackDayCoverage"] == "inconsistent"
+            ],
         },
         "notes": [
             "This archive preserves source aggregates; it does not invent individual play events.",
             "Reported play counts and listened milliseconds are separate source values.",
-            "Missing per-track day details remain missing.",
+            "Missing or partial per-track day details remain missing or partial.",
         ],
     }
 
