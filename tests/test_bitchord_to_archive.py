@@ -40,6 +40,7 @@ class BitChordConverterTests(unittest.TestCase):
         self.assertEqual(result["summary"]["listenedMs"], 120000)
         self.assertEqual(result["summary"]["reportedPlays"], 2)
         self.assertEqual(result["months"][0]["tracks"][0]["days"]["2026-12-01"]["plays"], 2)
+        self.assertEqual(result["months"][0]["trackDayCoverage"], "complete")
 
     def test_marks_missing_daily_breakdown_instead_of_inventing_it(self):
         data = self.sample()
@@ -47,6 +48,14 @@ class BitChordConverterTests(unittest.TestCase):
         result = convert_backup(data)
         self.assertEqual(result["months"][0]["trackDayCoverage"], "not-included")
         self.assertEqual(result["summary"]["monthsWithoutPerTrackDayBreakdown"], ["2026-12"])
+
+    def test_marks_partial_daily_breakdown(self):
+        data = self.sample()
+        data["listening"][0]["tracks"][0]["days"]["2026-12-01"]["plays"] = 1
+        result = convert_backup(data)
+        self.assertEqual(result["months"][0]["trackDayCoverage"], "partial")
+        self.assertEqual(result["months"][0]["reportedDailyTrackPlays"], 1)
+        self.assertEqual(result["summary"]["monthsWithPartialPerTrackDayBreakdown"], ["2026-12"])
 
     def test_rejects_non_bitchord_file(self):
         data = self.sample()
