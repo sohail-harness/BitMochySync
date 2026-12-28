@@ -1,0 +1,17 @@
+# Local exports and personal listening data
+*.json
+*.zip
+*.db
+*.sqlite
+*.sqlite3
+
+# Local development
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+build/
+.gradle/
