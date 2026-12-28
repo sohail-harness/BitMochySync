@@ -39,3 +39,34 @@ See [the architecture notes](docs/architecture.md) and [the data model](docs/dat
 ## Contributions
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Early help with format research and testing is welcome.
+
+
+## Current tools
+
+The project currently contains two read-only conversion/inspection tools:
+
+### Convert a BitChord backup
+
+```bash
+python -m tools.bitchord_to_archive path/to/bitchord-backup.json output/bitmochysync-stats.json
+```
+
+This preserves monthly track, artist, album, time, and available day/hour aggregates. It does not create fake individual play events.
+
+### Inspect a Mochy transfer archive
+
+```bash
+python -m tools.mochy_archive_inspect path/to/mochy-transfer.zip
+```
+
+This validates the transfer manifest and library database, then reports the listening event totals it finds. It does not change the ZIP or app data.
+
+### Run tests
+
+Python 3.11 or newer is recommended.
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+**Important:** These tools are an early research milestone, not yet a one-click sync application. Do not import generated files into either music app yet.
